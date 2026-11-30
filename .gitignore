@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
+
+# Build and coverage
+dist/
+coverage/
+
+# AI tooling
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
+
+# Postman
+.postman/
+postman/

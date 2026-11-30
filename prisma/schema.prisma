@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  creator
+  business
+}
+
+model User {
+  id                String             @id @default(uuid())
+  fullName          String
+  email             String             @unique
+  passwordHash      String
+  role              UserRole
+  isEmailVerified   Boolean            @default(false)
+  isProfileComplete Boolean            @default(false)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  refreshTokens     RefreshToken[]
+  emailVerification EmailVerification?
+  passwordReset     PasswordReset?
+  authVersion       Int                @default(0)
+
+  @@map("users")
+}
+
+model EmailVerification {
+  id            String   @id @default(uuid())
+  userId        String   @unique
+  otpHash       String
+  expiresAt     DateTime
+  attempts      Int      @default(0)
+  lastSentAt    DateTime @default(now())
+  sendCount     Int      @default(1)
+  windowStartAt DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("email_verifications")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model PasswordReset {
+  id            String   @id @default(uuid())
+  userId        String   @unique
+  otpHash       String
+  expiresAt     DateTime
+  attempts      Int      @default(0)
+  lastSentAt    DateTime @default(now())
+  sendCount     Int      @default(1)
+  windowStartAt DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_resets")
+}
